@@ -22,6 +22,10 @@ try:
 except LookupError:
     nltk.download("punkt")
 
+# Fallback tokenization function
+def simple_tokenize(text: str) -> List[str]:
+    return text.split()
+
 # ==============================
 # ERD / SCHEMA DESCRIPTION
 # ==============================
@@ -352,7 +356,10 @@ def build_joins(main_table: str, tables_needed: List[str]) -> str:
     return "\n    ".join(joins)
 
 def translate_rule_based(question: str, schema: Dict) -> Tuple[str, str]:
-    tokens = word_tokenize(question)
+    try:
+        tokens = word_tokenize(question)
+    except LookupError:
+        tokens = simple_tokenize(question)
     agg_func = detect_aggregation(tokens)
     limit = detect_limit(tokens)
     order_dir = detect_order_direction(tokens)
